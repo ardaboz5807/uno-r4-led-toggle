@@ -1,34 +1,34 @@
 #include "gpio.h"
 
-int ledzustand = 0;
-int vorher = 0;
+int led_state = 0;
+int previous_button_state = 0;
 
-void programm()
+void initialize_gpio()
 {
-    schutz();
-    gpioauswaehlen();
-    ledauswaehlen();
-    tasteauswaehlen();
-    ledaus();
+    unlock_pin_config();
+    select_led_gpio();
+    set_led_output();
+    configure_button();
+    led_off();
 }
 
-void steuerung()
+void update_led()
 {
-    int aktuell = knopflesen();
+    int current_button_state = read_button();
 
-    if (aktuell == 1 && vorher == 0)
+    if (current_button_state == 1 && previous_button_state == 0)
     {
-        ledzustand = !ledzustand;
+        led_state = !led_state;
 
-        if (ledzustand == 1)
+        if (led_state == 1)
         {
-            ledan();
+            led_on();
         }
         else
         {
-            ledaus();
+            led_off();
         }
     }
 
-    vorher = aktuell;
+    previous_button_state = current_button_state;
 }

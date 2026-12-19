@@ -6,17 +6,17 @@
 @ r0 holds the register address, r1 its value, and r2 the bit mask.
 @ ORR sets bits. MVN followed by AND clears them without changing the rest.
 
-.global schutz
-.global gpioauswaehlen
-.global ledauswaehlen
-.global ledan
-.global ledaus
-.global knopflesen
-.global tasteauswaehlen
-.global blinkenanaus
+.global unlock_pin_config
+.global select_led_gpio
+.global set_led_output
+.global led_on
+.global led_off
+.global read_button
+.global configure_button
+.global blink_led
 
 .thumb_func
-schutz:
+unlock_pin_config:
   @ PWPR is an 8-bit register, so use byte loads and stores.
   ldr r0, =0x40040D03
 
@@ -36,7 +36,7 @@ schutz:
   bx lr
 
 .thumb_func
-gpioauswaehlen:
+select_led_gpio:
   @ D12 (P110): clear PMR (bit 16) to use the pin as GPIO.
   ldr r0, =0x40040868
   ldr r1, [r0]
@@ -48,7 +48,7 @@ gpioauswaehlen:
   bx lr
 
 .thumb_func
-ledauswaehlen:
+set_led_output:
   @ Set PDR (bit 2) to make D12 an output.
   ldr r0, =0x40040868
   ldr r1, [r0]
@@ -59,7 +59,7 @@ ledauswaehlen:
   bx lr
 
 .thumb_func
-ledan:
+led_on:
   @ Set PODR (bit 0) to drive D12 high and turn the LED on.
   ldr r0, =0x40040868
   ldr r1, [r0]
@@ -70,7 +70,7 @@ ledan:
   bx lr
 
 .thumb_func
-ledaus:
+led_off:
   @ Clear PODR to drive D12 low and turn the LED off.
   ldr r0, =0x40040868
   ldr r1, [r0]
@@ -82,7 +82,7 @@ ledaus:
   bx lr
 
 .thumb_func
-tasteauswaehlen:
+configure_button:
   @ D10 (P112): clear PMR and PDR (bits 16 and 2) for GPIO input.
   ldr r0, =0x40040870
   ldr r1, [r0]
@@ -99,21 +99,21 @@ tasteauswaehlen:
   bx lr
 
 .thumb_func
-knopflesen:
+read_button:
   @ Read PIDR (bit 1). Pressing the button connects D10 to GND.
   ldr r0, =0x40040870
   ldr r1, [r0]
   mov r2, #2
   and r1, r2
   cmp r1, #2
-  beq nichtdruck       @ High means released.
-  bne druck            @ Low means pressed.
+  beq button_released       @ High means released.
+  bne button_pressed            @ Low means pressed.
 
-druck:
+button_pressed:
   mov r0, #1           @ Return 1 to C for a press.
   b end
 
-nichtdruck:
+button_released:
   mov r0, #0           @ Return 0 when released.
 
 end:

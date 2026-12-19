@@ -1,12 +1,12 @@
 extern "C" {
-  void programm();
-  void steuerung();
+  void initialize_gpio();
+  void update_led();
 }
 
 void setup() {
-  programm();
+  initialize_gpio();
 }
 
 void loop() {
-  steuerung();
+  update_led();
 }
